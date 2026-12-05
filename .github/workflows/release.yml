@@ -23,6 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.v.outputs.version }}
+      url_bios: ${{ steps.v.outputs.url_bios }}
+      url_uefi: ${{ steps.v.outputs.url_uefi }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6
       - id: v
@@ -41,6 +43,20 @@ jobs:
           fi
           echo "version=$v" >> "$GITHUB_OUTPUT"
           echo "Resolved version: $v"
+          # Upstream image per firmware, from the release directory of the
+          # branch (v3.25, ...): latest-stable moves on at each new branch.
+          # Up to 3.24, one image per firmware
+          # (`generic_alpine-<v>-x86_64-<bios|uefi>-cloudinit-r0.qcow2`);
+          # from 3.25, one image that boots with BIOS and UEFI (Limine),
+          # used for both variants and smoke-tested with each firmware.
+          base="https://dl-cdn.alpinelinux.org/alpine/v${v%.*}/releases/cloud"
+          if [[ "$(printf '%s\n' 3.25.0 "$v" | sort -V | head -n1)" == 3.25.0 ]]; then
+            echo "url_bios=$base/alpine-$v-x86_64-cloudinit-r0.qcow2" >> "$GITHUB_OUTPUT"
+            echo "url_uefi=$base/alpine-$v-x86_64-cloudinit-r0.qcow2" >> "$GITHUB_OUTPUT"
+          else
+            echo "url_bios=$base/generic_alpine-$v-x86_64-bios-cloudinit-r0.qcow2" >> "$GITHUB_OUTPUT"
+            echo "url_uefi=$base/generic_alpine-$v-x86_64-uefi-cloudinit-r0.qcow2" >> "$GITHUB_OUTPUT"
+          fi
 
   build:
     needs: resolve-version
@@ -55,13 +71,9 @@ jobs:
       version: ${{ needs.resolve-version.outputs.version }}
       variant: ${{ matrix.firmware }}   # avoids MANIFEST/SHA256SUMS collision between bios and uefi jobs
       output_filename: 'alpine-{version}-${{ matrix.firmware }}-x86_64.qcow2'
-      # Alpine publishes versioned cloud images at /alpine/latest-stable/releases/cloud/.
-      # Filenames embed the firmware (bios|uefi) and the cloudinit flavor: see
-      # https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/cloud/
-      # NB: upstream renamed the prefix `nocloud_` -> `generic_` around 3.24;
-      # we track the plain `cloudinit-r0` flavor (not `tiny`/`metal`).
-      upstream_url: 'https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/cloud/generic_alpine-${{ needs.resolve-version.outputs.version }}-x86_64-${{ matrix.firmware }}-cloudinit-r0.qcow2'
-      upstream_checksum_url: 'https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/cloud/generic_alpine-${{ needs.resolve-version.outputs.version }}-x86_64-${{ matrix.firmware }}-cloudinit-r0.qcow2.sha512'
+      # Upstream image chosen in resolve-version (naming changed in 3.25).
+      upstream_url: ${{ matrix.firmware == 'bios' && needs.resolve-version.outputs.url_bios || needs.resolve-version.outputs.url_uefi }}
+      upstream_checksum_url: ${{ format('{0}.sha512', matrix.firmware == 'bios' && needs.resolve-version.outputs.url_bios || needs.resolve-version.outputs.url_uefi) }}
       decompress: none
       customize_script: build/customize.sh
       run_sysprep: true
