@@ -24,13 +24,13 @@
 Alpine Linux cloud image (qcow2) for **OpenStack** and **Proxmox**: the official Alpine
 `generic` cloud-init image, verified, made ready for both clouds with the same rules as every
 [openimages.cloud](https://openimages.cloud) image, signed with Sigstore cosign and boot-tested
-on a real OpenStack before it is published. Two firmware variants are built from each release.
+on a real OpenStack before it is published. Two firmware variants are built from each release and boot-tested with their own firmware.
 
 ## At a glance
 
 | | |
 |---|---|
-| **Upstream** | [Alpine Linux](https://www.alpinelinux.org/) `generic_alpine-<version>-x86_64-<firmware>-cloudinit-r0.qcow2` from [dl-cdn.alpinelinux.org](https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/cloud/), checked against its `.sha512` |
+| **Upstream** | [Alpine Linux](https://www.alpinelinux.org/) `alpine-<version>-x86_64-cloudinit-r0.qcow2` (from 3.25, one image that boots with BIOS and UEFI; up to 3.24, `generic_alpine-<version>-x86_64-<firmware>-cloudinit-r0.qcow2`) from [dl-cdn.alpinelinux.org](https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/cloud/), checked against its `.sha512` |
 | **Default user** | `alpine`, SSH key only, passwordless `sudo` |
 | **Variants** | `bios`: legacy boot, works on any hypervisor. `uefi`: needs `hw_firmware_type=uefi` on OpenStack, OVMF on Proxmox |
 | **Format** | qcow2, x86_64, root filesystem grown to the disk at first boot |

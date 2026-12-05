@@ -47,8 +47,8 @@ echo "[customize] config: $CONFIG_DIR"
 # available". "slaac hwaddr" keeps the EUI-64 link-local address, and the
 # instance gets the IPv6 address Neutron assigned to its port.
 #
-# We do NOT touch the bootloader: Alpine cloud images use `extlinux`
-# (BIOS) or a GRUB stub (UEFI). The serial console is already wired in
+# We do NOT touch the bootloader: Alpine cloud images use Limine for BIOS
+# and UEFI from 3.25 (extlinux or a GRUB stub before). The serial console is already wired in
 # the upstream kernel cmdline; we drop our /etc/default/grub override
 # rather than risk a half-applied dual-bootloader config.
 # Org-wide cloud-init policy (datasource_list, disable_root, ssh_pwauth,
