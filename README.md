@@ -21,10 +21,11 @@
   <a href="https://github.com/open-img-cloud/alpine-linux/issues">Report an issue</a>
 </p>
 
-Alpine Linux cloud image (qcow2) for **OpenStack** and **Proxmox**: the official Alpine
-`generic` cloud-init image, verified, made ready for both clouds with the same rules as every
-[openimages.cloud](https://openimages.cloud) image, signed with Sigstore cosign and boot-tested
-on a real OpenStack before it is published. Two firmware variants are built from each release and boot-tested with their own firmware.
+Alpine Linux cloud image (qcow2) for **OpenStack** and **Proxmox**: the official Alpine `generic`
+cloud-init image, verified, made ready for both clouds with the same rules as every
+[openimages.cloud](https://openimages.cloud) image, signed with Sigstore cosign and boot-tested on a
+real OpenStack before it becomes the `latest/` version. Two firmware variants are built from each
+release and boot-tested with their own firmware.
 
 ## At a glance
 
